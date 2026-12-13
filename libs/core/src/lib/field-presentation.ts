@@ -68,3 +68,14 @@ export function fieldRequiresValueWhenEmpty(field: Field): boolean {
 export function isTextInputBoundField(field: Field): boolean {
   return TEXT_INPUT_BOUND_FIELD_TYPES.has(field.type);
 }
+
+export function isTimestampValue(
+  field: Field,
+  value: unknown,
+): value is string {
+  return (
+    field.type === 'timestamp' &&
+    typeof value === 'string' &&
+    (formatPatternForField(field)?.test(value) ?? false)
+  );
+}

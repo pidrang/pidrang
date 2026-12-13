@@ -5,6 +5,53 @@ import { Field, Sorter } from '@pidrang/core';
 import { ResourceTable } from './resource-table';
 
 describe('ResourceTable', () => {
+  it('formats a timestamp cell and keeps the raw value in its title', async () => {
+    TestBed.configureTestingModule({ imports: [ResourceTable] });
+
+    const fixture = TestBed.createComponent(ResourceTable);
+    fixture.componentRef.setInput('fields', [
+      { name: 'created_at', type: 'timestamp' },
+    ]);
+    fixture.componentRef.setInput('data', [
+      { created_at: '2026-11-06T07:43:23.247857' },
+    ]);
+    await fixture.whenStable();
+
+    const cell = fixture.nativeElement.querySelector('td') as HTMLElement;
+    expect(cell.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Nov 6, 2026, 7:43:23 AM',
+    );
+    expect(cell.title).toBe('2026-11-06T07:43:23.247857');
+  });
+
+  it('keeps the raw value of an invalid timestamp and of any other type', async () => {
+    TestBed.configureTestingModule({ imports: [ResourceTable] });
+
+    const fixture = TestBed.createComponent(ResourceTable);
+    fixture.componentRef.setInput('fields', [
+      { name: 'expires_at', type: 'timestamp' },
+      { name: 'deleted_at', type: 'timestamp' },
+      { name: 'note', type: 'text' },
+      { name: 'price', type: 'number' },
+    ]);
+    fixture.componentRef.setInput('data', [
+      {
+        expires_at: 'infinity',
+        deleted_at: null,
+        note: '2026-11-06T07:43:23',
+        price: 1999,
+      },
+    ]);
+    await fixture.whenStable();
+
+    const cells = fixture.nativeElement.querySelectorAll('td');
+    expect(
+      Array.from(cells).map((cell) =>
+        (cell as HTMLElement).textContent?.trim(),
+      ),
+    ).toEqual(['infinity', '', '2026-11-06T07:43:23', '1999']);
+  });
+
   it('renders one header per field, using label over name when set', async () => {
     TestBed.configureTestingModule({ imports: [ResourceTable] });
 

@@ -5,12 +5,12 @@ import {
   input,
   output,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
-import { Field, Sorter } from '@pidrang/core';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { Field, Sorter, isTimestampValue } from '@pidrang/core';
 
 @Component({
   selector: 'pidrang-tailwind-resource-table',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, DatePipe],
   templateUrl: './resource-table.html',
 })
 export class ResourceTable<T extends Record<string, unknown>> {
@@ -19,6 +19,8 @@ export class ResourceTable<T extends Record<string, unknown>> {
   readonly actions = contentChild<TemplateRef<{ $implicit: T }>>('actions');
   readonly sort = input<Sorter | null | undefined>(undefined);
   readonly sortChange = output<Sorter | null>();
+
+  protected readonly isTimestampValue = isTimestampValue;
 
   protected columnHeader(field: Field): string {
     return field.label ?? field.name;

@@ -1,11 +1,13 @@
+import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { isTimestampValue } from '@pidrang/core';
 import { injectResourceShowState } from '@pidrang/demo-shared';
 
 @Component({
   selector: 'app-resource-show-page',
-  imports: [RouterLink, MatButtonModule],
+  imports: [RouterLink, MatButtonModule, DatePipe],
   template: `
     <h1>{{ title() }} — {{ label() }}</h1>
     @if (canList()) {
@@ -23,7 +25,12 @@ import { injectResourceShowState } from '@pidrang/demo-shared';
       <dl>
         @for (field of fields(); track field.name) {
           <dt>{{ field.label ?? field.name }}</dt>
-          <dd>{{ record[field.name] }}</dd>
+          @let value = record[field.name];
+          <dd>
+            {{
+              isTimestampValue(field, value) ? (value | date: 'medium') : value
+            }}
+          </dd>
         }
       </dl>
     }
@@ -44,4 +51,5 @@ export class ResourceShowPage {
   protected readonly label = this.state.label;
   protected readonly canList = this.state.canList;
   protected readonly fields = this.state.fields;
+  protected readonly isTimestampValue = isTimestampValue;
 }

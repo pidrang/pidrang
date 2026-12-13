@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { DataProvider, providePidrang } from '@pidrang/core';
+import { DataProvider, Field, providePidrang } from '@pidrang/core';
 
 import { ResourceShowPage } from './resource-show-page';
 
@@ -20,7 +20,10 @@ function deferred<T>(): Deferred<T> {
   return { promise, resolve, reject };
 }
 
-function setup(getOne: (id: string) => Promise<unknown>) {
+function setup(
+  getOne: (id: string) => Promise<unknown>,
+  fields: Field[] = [{ name: 'name', type: 'text' }],
+) {
   const dataProvider: DataProvider = {
     getList: () => Promise.reject(new Error('unused')),
     getOne: <T>(_resource: string, params: { id: string | number }) =>
@@ -35,9 +38,7 @@ function setup(getOne: (id: string) => Promise<unknown>) {
       provideRouter([]),
       providePidrang({
         dataProvider,
-        resources: [
-          { name: 'products', fields: [{ name: 'name', type: 'text' }] },
-        ],
+        resources: [{ name: 'products', fields }],
       }),
     ],
   });
@@ -51,6 +52,37 @@ function text(element: HTMLElement): string {
 }
 
 describe('ResourceShowPage', () => {
+  it('formats a valid timestamp and keeps every other value as it is', async () => {
+    const fixture = setup(
+      () =>
+        Promise.resolve({
+          id: '1',
+          created_at: '2026-11-06T07:43:23.247857',
+          expires_at: 'infinity',
+          note: '2026-11-06T07:43:23',
+          price: 1999,
+        }),
+      [
+        { name: 'created_at', type: 'timestamp' },
+        { name: 'expires_at', type: 'timestamp' },
+        { name: 'note', type: 'text' },
+        { name: 'price', type: 'number' },
+      ],
+    );
+    fixture.componentRef.setInput('id', '1');
+    await fixture.whenStable();
+
+    const values = Array.from<HTMLElement>(
+      fixture.nativeElement.querySelectorAll('dd'),
+    ).map(text);
+    expect(values).toEqual([
+      'Nov 6, 2026, 7:43:23 AM',
+      'infinity',
+      '2026-11-06T07:43:23',
+      '1999',
+    ]);
+  });
+
   it('shows only the latest record when fetches resolve in reverse order', async () => {
     const pending = new Map<string, Deferred<unknown>>();
     const fixture = setup((id) => {

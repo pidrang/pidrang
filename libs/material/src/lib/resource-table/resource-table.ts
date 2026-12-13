@@ -6,14 +6,14 @@ import {
   input,
   output,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
-import { Field, Sorter } from '@pidrang/core';
+import { Field, Sorter, isTimestampValue } from '@pidrang/core';
 
 @Component({
   selector: 'pidrang-material-resource-table',
-  imports: [MatTableModule, MatSortModule, NgTemplateOutlet],
+  imports: [MatTableModule, MatSortModule, NgTemplateOutlet, DatePipe],
   templateUrl: './resource-table.html',
   styleUrl: './resource-table.css',
 })
@@ -23,6 +23,8 @@ export class ResourceTable<T extends Record<string, unknown>> {
   readonly actions = contentChild<TemplateRef<{ $implicit: T }>>('actions');
   readonly sort = input<Sorter | null | undefined>(undefined);
   readonly sortChange = output<Sorter | null>();
+
+  protected readonly isTimestampValue = isTimestampValue;
 
   protected readonly actionsColumn = 'actions';
 

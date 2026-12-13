@@ -4,6 +4,7 @@ import {
   formatHintForField,
   formatPatternForField,
   inputTypeForField,
+  isTimestampValue,
 } from './field-presentation';
 
 function field(overrides: Partial<Field>): Field {
@@ -92,5 +93,30 @@ describe('fieldRequiresValueWhenEmpty', () => {
     expect(fieldRequiresValueWhenEmpty(field({ type: 'text' }))).toBe(false);
     expect(fieldRequiresValueWhenEmpty(field({ type: 'number' }))).toBe(false);
     expect(fieldRequiresValueWhenEmpty(field({ type: 'boolean' }))).toBe(false);
+  });
+});
+
+describe('isTimestampValue', () => {
+  it('accepts an ISO timestamp in a timestamp field, zoned or not', () => {
+    const timestamp = field({ type: 'timestamp' });
+    expect(
+      isTimestampValue(timestamp, '2026-11-06T07:43:23.247857+00:00'),
+    ).toBe(true);
+    expect(isTimestampValue(timestamp, '2026-11-06T07:43:23')).toBe(true);
+  });
+
+  it('rejects a value that is not a valid timestamp', () => {
+    const timestamp = field({ type: 'timestamp' });
+    expect(isTimestampValue(timestamp, 'infinity')).toBe(false);
+    expect(isTimestampValue(timestamp, '2026-99-99T07:43:23')).toBe(false);
+    expect(isTimestampValue(timestamp, '')).toBe(false);
+    expect(isTimestampValue(timestamp, null)).toBe(false);
+    expect(isTimestampValue(timestamp, undefined)).toBe(false);
+  });
+
+  it('rejects a timestamp held by a field of another type', () => {
+    expect(
+      isTimestampValue(field({ type: 'text' }), '2026-11-06T07:43:23'),
+    ).toBe(false);
   });
 });

@@ -1,10 +1,12 @@
+import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { isTimestampValue } from '@pidrang/core';
 import { injectResourceShowState } from '@pidrang/demo-shared';
 
 @Component({
   selector: 'app-resource-show-page',
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   template: `
     <h1 class="text-2xl font-semibold text-gray-900">
       {{ title() }} — {{ label() }}
@@ -32,7 +34,12 @@ import { injectResourceShowState } from '@pidrang/demo-shared';
           <dt class="font-medium text-gray-700">
             {{ field.label ?? field.name }}
           </dt>
-          <dd class="text-gray-900">{{ record[field.name] }}</dd>
+          @let value = record[field.name];
+          <dd class="text-gray-900">
+            {{
+              isTimestampValue(field, value) ? (value | date: 'medium') : value
+            }}
+          </dd>
         }
       </dl>
     }
@@ -48,4 +55,5 @@ export class ResourceShowPage {
   protected readonly label = this.state.label;
   protected readonly canList = this.state.canList;
   protected readonly fields = this.state.fields;
+  protected readonly isTimestampValue = isTimestampValue;
 }

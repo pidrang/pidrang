@@ -18,14 +18,22 @@
         {{ columnHeader(field) }}
       </th>
       <td mat-cell *matCellDef="let row" [attr.title]="row[field.name]">
-        <span class="cell-text">{{ row[field.name] }}</span>
+        @let value = row[field.name];
+        <span class="cell-text"
+          >{{ isTimestampValue(field, value) ? (value | date: 'medium') : value
+          }}</span
+        >
       </td>
     </ng-container>
     } @else {
     <ng-container [matColumnDef]="fieldColumn($index)">
       <th mat-header-cell *matHeaderCellDef>{{ columnHeader(field) }}</th>
       <td mat-cell *matCellDef="let row" [attr.title]="row[field.name]">
-        <span class="cell-text">{{ row[field.name] }}</span>
+        @let value = row[field.name];
+        <span class="cell-text"
+          >{{ isTimestampValue(field, value) ? (value | date: 'medium') : value
+          }}</span
+        >
       </td>
     </ng-container>
     } } @if (actions(); as actionsTemplate) {

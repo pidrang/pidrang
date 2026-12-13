@@ -102,11 +102,13 @@ Source: `libs/core/src/lib/auth-session-ref.ts` lines 5–10 (interface definiti
 | `time` | `<input type="text">` pattern HH:mm:ss | String (never `Date`) |
 | `numeric` | `<input type="text">` pattern decimal digits | String (never `Number`) |
 
-`date`, `timestamp`, `time` and `numeric` stay strings: Pidrang never converts them through `Number` or `Date`. Validation uses regex patterns defined in `libs/core/src/lib/field-presentation.ts` lines 15–25.
+`date`, `timestamp`, `time` and `numeric` stay strings: Pidrang never converts them through `Number` or `Date` in a form or a payload. Only the display of a `timestamp` is formatted, in `ResourceTable` and on the Show page. Validation uses regex patterns defined in `libs/core/src/lib/field-presentation.ts` lines 15–25.
 
 Source: `libs/core/src/lib/field-presentation.ts` lines 3–48 (`INPUT_TYPE_BY_FIELD_TYPE`, `FORMAT_PATTERN_BY_FIELD_TYPE`, `TEXT_INPUT_BOUND_FIELD_TYPES`).
 
 Five helpers turn a `Field` into what a form renders; both UI layers call them instead of keeping their own copy. `inputTypeForField(field): string` returns the `INPUT_TYPE_BY_FIELD_TYPE` lookup. `formatPatternForField(field): RegExp | undefined` returns the validation pattern for the type, `undefined` where there is none. `formatHintForField(field): string` returns the hint shown under the input. `fieldRequiresValueWhenEmpty(field): boolean` is true for `date`, `timestamp`, `time` and `numeric` when the field is not `nullable`. `isTextInputBoundField(field): boolean` is true when the type binds a plain text input. Source: same file, lines 50–70.
+
+`isTimestampValue(field, value): value is string` is true when a `timestamp` field holds a valid ISO timestamp. Both `ResourceTable` layers and the Show pages call it before they format a value for display. Source: same file.
 
 ## List params
 

@@ -34,7 +34,11 @@
       <tr class="border-b border-gray-100">
         @for (field of fields(); track field.name) {
         <td class="px-3 py-2 align-top" [attr.title]="row[field.name]">
-          <span class="block max-w-[12rem] truncate">{{ row[field.name] }}</span>
+          @let value = row[field.name];
+          <span class="block max-w-[12rem] truncate"
+            >{{ isTimestampValue(field, value) ? (value | date: 'medium') :
+            value }}</span
+          >
         </td>
         } @if (actions(); as actionsTemplate) {
         <td class="px-3 py-2 align-top whitespace-nowrap">
